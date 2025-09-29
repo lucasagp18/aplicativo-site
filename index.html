@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu App de Rotas</title>
+    <style>
+        /* estilos basicos pra pag */
+        body {
+            font-family: Arial, sans-serif; /* fonte simples */
+            background-color: #f0f0f0; /* fundo cinza claro */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* cabecalho da pag */
+        .cabecalho {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .cabecalho h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+        }
+
+        .cabecalho p {
+            font-size: 1em;
+            color: #666;
+        }
+
+        /* container principal dos botoes */
+        .area-principal {
+            width: 100%;
+            max-width: 400px; /* largura maxima pra n ocupar tudo */
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); /* sombra basica */
+        }
+
+        /* grid para os botoes */
+        .grade-botoes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px; /* espacamento entre eles */
+        }
+
+        /* estilo pra cada botao */
+        .botao-acao {
+            background-color: #e9ecef; /* cinza claro */
+            color: #333;
+            border: 1px solid #007bff; /* borda azul */
+            padding: 25px 15px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.2s; /* transicao simples */
+        }
+
+        .botao-acao:hover {
+            background-color: #d0e9ff;
+        }
+
+        .botao-acao:active { /* efeito de clique */
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        /* cores especificas pros botoes */
+        .botao-acao.iniciar {
+            border-color: #28a745;
+            color: #28a745;
+        }
+        .botao-acao.iniciar:hover {
+            background-color: #d4edda;
+        }
+        .botao-acao.iniciar:active {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .botao-acao.finalizar {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+        .botao-acao.finalizar:hover {
+            background-color: #f8d7da;
+        }
+        .botao-acao.finalizar:active {
+            background-color: #dc3545;
+            color: #fff;
+        }
+
+        .botao-acao.ver {
+            border-color: #ffc107;
+            color: #ffc107;
+        }
+        .botao-acao.ver:hover {
+            background-color: #ffeeba;
+        }
+        .botao-acao.ver:active {
+            background-color: #ffc107;
+            color: #fff;
+        }
+
+        /* icones dentro dos botoes */
+        .icone-botao {
+            font-size: 1.6em;
+            margin-bottom: 5px;
+        }
+
+        /* estilos pro popup */
+        .fundo-escuro-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6); /* fundo escuro */
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .janela-popup {
+            background: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            max-width: 90%;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .janela-popup h2 {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        /* status dos dispositivos */
+        .status-dispositivos {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            gap: 10px;
+        }
+
+        .item-dispositivo {
+            flex: 1;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            border: 1px solid #eee;
+        }
+
+        .item-dispositivo.conectado {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+
+        .item-dispositivo.desconectado {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+        }
+
+        .nome-dispositivo {
+            font-weight: bold;
+            margin-bottom: 3px;
+            color: #333;
+        }
+
+        .texto-status {
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .conectado .texto-status {
+            color: #28a745;
+        }
+
+        .desconectado .texto-status {
+            color: #dc3545;
+        }
+
+        /* lista de rotas */
+        .lista-de-rotas {
+            text-align: left;
+            margin: 15px 0;
+        }
+
+        .item-da-rota {
+            padding: 12px;
+            margin-bottom: 8px;
+            background-color: #f8f9fa;
+            border-left: 3px solid #007bff;
+            border-radius: 5px;
+        }
+
+        .item-da-rota:last-child {
+            margin-bottom: 0;
+        }
+
+        .titulo-rota {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .detalhes-da-rota {
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        /* infos da rota atual */
+        .info-da-rota-atual {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .linha-dado {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .linha-dado:last-child {
+            border-bottom: none;
+        }
+
+        .label-dado {
+            color: #666;
+            font-weight: normal;
+        }
+
+        .valor-dado {
+            color: #333;
+            font-weight: bold;
+        }
+
+        /* placeholder do mapa */
+        .area-mapa {
+            width: 100%;
+            height: 150px;
+            background-color: #ccc; /* cinza simples */
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-weight: bold;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+
+        /* botoes dentro dos popups */
+        .botao-do-popup {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .botao-do-popup.confirmar {
+            background-color: #28a745;
+            margin-right: 10px;
+        }
+
+        .botao-do-popup.cancelar {
+            background-color: #6c757d;
+        }
+
+        .texto-confirmacao {
+            color: #666;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+
+        /* responsividade basica */
+        @media (max-width: 400px) {
+            .area-principal {
+                padding: 15px;
+            }
+            .botao-acao {
+                font-size: 1em;
+                padding: 20px 10px;
+            }
+            .janela-popup {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cabecalho">
+        <h1>Controle de Rotas</h1>
+        <p>Um jeito simples de gerenciar suas rotas</p>
+    </div>
+
+    <div class="area-principal">
+        <div class="grade-botoes">
+            <button class="botao-acao iniciar" onclick="abrirPopup('popup-iniciar')">
+                <span class="icone-botao">▶️</span>
+                <span>Iniciar Rota</span>
+            </button>
+            
+            <button class="botao-acao finalizar" onclick="abrirPopup('popup-finalizar')">
+                <span class="icone-botao">⏹️</span>
+                <span>Finalizar Rota</span>
+            </button>
+            
+            <button class="botao-acao ver" onclick="abrirPopup('popup-ver')">
+                <span class="icone-botao">📋</span>
+                <span>Ver Rotas</span>
+            </button>
+            
+            <button class="botao-acao" onclick="abrirPopup('popup-atual')">
+                <span class="icone-botao">🗺️</span>
+                <span>Rota Atual</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- popup iniciar rota -->
+    <div class="fundo-escuro-popup" id="popup-iniciar">
+        <div class="janela-popup">
+            <h2>Iniciar Nova Rota</h2>
+            <p>Verificando conexão dos dispositivos...</p>
+            
+            <div class="status-dispositivos">
+                <div class="item-dispositivo conectado">
+                    <div class="nome-dispositivo">Bracelete</div>
+                    <div class="texto-status">Conectado</div>
+                </div>
+                <div class="item-dispositivo desconectado">
+                    <div class="nome-dispositivo">Óculos</div>
+                    <div class="texto-status">Desconectado</div>
+                </div>
+            </div>
+            
+            <button class="botao-do-popup confirmar" onclick="fecharPopup('popup-iniciar')">
+                Continuar
+            </button>
+        </div>
+    </div>
+
+    <!-- popup finalizar rota -->
+    <div class="fundo-escuro-popup" id="popup-finalizar">
+        <div class="janela-popup">
+            <h2>Finalizar Rota</h2>
+            <div class="texto-confirmacao">
+                Tem certeza que quer finalizar a rota atual?<br>
+                Os dados serão salvos.
+            </div>
+            
+            <button class="botao-do-popup confirmar" onclick="confirmarFinalizacao()">
+                Sim, Finalizar
+            </button>
+            <button class="botao-do-popup cancelar" onclick="fecharPopup('popup-finalizar')">
+                Cancelar
+            </button>
+        </div>
+    </div>
+
+    <!-- popup ver rotas -->
+    <div class="fundo-escuro-popup" id="popup-ver">
+        <div class="janela-popup">
+            <h2>Minhas Rotas Anteriores</h2>
+            
+            <div class="lista-de-rotas">
+                <div class="item-da-rota">
+                    <div class="titulo-rota">Rota da Manhã</div>
+                    <div class="detalhes-da-rota">12.5 KM • 45 min • Hoje 08:15</div>
+                </div>
+                <div class="item-da-rota">
+                    <div class="titulo-rota">Passeio no Parque</div>
+                    <div class="detalhes-da-rota">8.2 KM • 28 min • Ontem 14:20</div>
+                </div>
+                <div class="item-da-rota">
+                    <div class="titulo-rota">Treino Noturno</div>
+                    <div class="detalhes-da-rota">15.8 KM • 52 min • 2 dias atrás</div>
+                </div>
+                <div class="item-da-rota">
+                    <div class="titulo-rota">Caminhada Leve</div>
+                    <div class="detalhes-da-rota">6.7 KM • 22 min • 3 dias atrás</div>
+                </div>
+            </div>
+            
+            <button class="botao-do-popup" onclick="fecharPopup('popup-ver')">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+    <!-- popup rota atual -->
+    <div class="fundo-escuro-popup" id="popup-atual">
+        <div class="janela-popup">
+            <h2>Rota em Andamento</h2>
+            
+            <div class="info-da-rota-atual">
+                <div class="linha-dado">
+                    <span class="label-dado">Tempo Percorrido:</span>
+                    <span class="valor-dado" id="tempo-rota">00:23:45</span>
+                </div>
+                <div class="linha-dado">
+                    <span class="label-dado">Distância Atual:</span>
+                    <span class="valor-dado">7.2 KM</span>
+                </div>
+                <div class="linha-dado">
+                    <span class="label-dado">Velocidade Média:</span>
+                    <span class="valor-dado">18.5 km/h</span>
+                </div>
+                <div class="linha-dado">
+                    <span class="label-dado">Localização:</span>
+                    <span class="valor-dado">Rua Exemplo, 123</span>
+                </div>
+            </div>
+            
+            <div class="area-mapa">
+                <span>mapa aqui</span>
+            </div>
+            
+            <button class="botao-do-popup" onclick="fecharPopup('popup-atual')">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // funcao pra abrir qualquer popup
+        function abrirPopup(id) {
+            const popup = document.getElementById(id);
+            popup.style.display = 'flex';
+            // se for o popup da rota atual, inicia o cronometro
+            if (id === 'popup-atual') {
+                iniciarCronometro();
+            }
+        }
+
+        // funcao pra fechar qualquer popup
+        function fecharPopup(id) {
+            const popup = document.getElementById(id);
+            popup.style.display = 'none';
+            // se for o popup da rota atual, para o cronometro
+            if (id === 'popup-atual') {
+                pararCronometro();
+            }
+        }
+
+        // funcao pra simular a confirmacao de finalizacao de rota
+        function confirmarFinalizacao() {
+            alert('Rota finalizada e salva com sucesso!');
+            fecharPopup('popup-finalizar');
+        }
+
+        // variaveis pro cronometro da rota atual
+        let cronometroInterval;
+        let segundosDecorridos = 23 * 60 + 45; // comeca com um valor de exemplo
+
+        // inicia o cronometro
+        function iniciarCronometro() {
+            if (!cronometroInterval) { // evita iniciar varios cronometros
+                cronometroInterval = setInterval(() => {
+                    segundosDecorridos++;
+                    const horas = Math.floor(segundosDecorridos / 3600);
+                    const minutos = Math.floor((segundosDecorridos % 3600) / 60);
+                    const segundos = segundosDecorridos % 60;
+                    
+                    const tempoFormatado =
+                        String(horas).padStart(2, '0') + ':' +
+                        String(minutos).padStart(2, '0') + ':' +
+                        String(segundos).padStart(2, '0');
+                    
+                    document.getElementById('tempo-rota').textContent = tempoFormatado;
+                }, 1000);
+            }
+        }
+
+        // para o cronometro
+        function pararCronometro() {
+            if (cronometroInterval) {
+                clearInterval(cronometroInterval);
+                cronometroInterval = null; // limpa a variavel do intervalo
+            }
+        }
+
+        // fecha o popup se clicar fora dele
+        document.addEventListener('click', function(evento) {
+            if (evento.target.classList.contains('fundo-escuro-popup')) {
+                evento.target.style.display = 'none';
+                pararCronometro(); // garante que o cronometro pare se o popup da rota atual for fechado assim
+            }
+        });
+
+        // impede que o clique dentro do popup feche-o
+        document.querySelectorAll('.janela-popup').forEach(popup => {
+            popup.addEventListener('click', function(evento) {
+                evento.stopPropagation();
+            });
+        });
+    </script>
+</body>
+</html>
